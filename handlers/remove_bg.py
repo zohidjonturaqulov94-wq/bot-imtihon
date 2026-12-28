@@ -60,7 +60,7 @@ async def process_remove_bg_photo(message: Message, state: FSMContext):
         from handlers.start import get_main_keyboard
         caption = (
             "✅ <b>Orqa fon muvaffaqiyatli olib tashlandi!</b>\n\n"
-            "Ushbu shaffof (PNG) rasmni DLS karta, stiker yoki boshqa dizaynlarda ishlatishingiz mumkin."
+            "Ushbu shaffof (PNG) rasmni stiker, prezentatsiya yoki boshqa dizaynlarda ishlatishingiz mumkin."
         )
         # Fayl ko'rinishida yuborish (haqiqiy shaffoflik saqlanishi uchun)
         await message.answer_document(document=doc_file, caption=caption, reply_markup=get_main_keyboard(), parse_mode="HTML")

@@ -23,15 +23,15 @@ router = Router()
 def get_main_keyboard(is_admin: bool = False) -> ReplyKeyboardMarkup:
     keyboard = [
         [
-            KeyboardButton(text="⚽ DLS Karta Yasash"),
             KeyboardButton(text="🎬 Tabrik Video Yasash"),
-        ],
-        [
             KeyboardButton(text="🖼️ Orqa Fon Olish"),
-            KeyboardButton(text="📱 SIM karta kombinatsiyalar"),
         ],
         [
+            KeyboardButton(text="📱 SIM karta kombinatsiyalar"),
             KeyboardButton(text="🔄 Kod Konverter"),
+        ],
+        [
+            KeyboardButton(text="📖 Kod Tushuntirish"),
             KeyboardButton(text="ℹ️ Bot Haqida"),
         ],
     ]
@@ -41,15 +41,15 @@ def get_main_keyboard(is_admin: bool = False) -> ReplyKeyboardMarkup:
 def get_main_inline_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
     buttons = [
         [
-            InlineKeyboardButton(text="⚽ DLS Karta Yasash", callback_data="open_dls"),
             InlineKeyboardButton(text="🎬 Tabrik Video Yasash", callback_data="open_video"),
-        ],
-        [
             InlineKeyboardButton(text="🖼️ Orqa Fon Olish", callback_data="open_bg"),
-            InlineKeyboardButton(text="📱 SIM karta kombinatsiyalar", callback_data="sim_menu"),
         ],
         [
+            InlineKeyboardButton(text="📱 SIM karta kombinatsiyalar", callback_data="sim_menu"),
             InlineKeyboardButton(text="🔄 Kod Konverter", callback_data="open_code_converter"),
+        ],
+        [
+            InlineKeyboardButton(text="📖 Kod Tushuntirish", callback_data="open_code_explainer"),
             InlineKeyboardButton(text="ℹ️ Bot Haqida", callback_data="open_about"),
         ],
     ]
@@ -72,11 +72,11 @@ def get_welcome_text(full_name: str) -> str:
         f"Assalomu alaykum, <b>{safe_name}</b>!\n\n"
         f"🤖 <b>Foydali Menu Botimizga xush kelibsiz!</b>\n\n"
         f"Kerakli bo'limlardan birini tanlang:\n"
-        f"▫️ ⚽ <b>DLS Karta Yasash</b> – Haqiqiy DLS uslubidagi futbolchi kartasini yasang.\n"
         f"▫️ 🎬 <b>Tabrik Video Yasash</b> – Musiqali va fotosuratli maxsus tabrik videolari yarating.\n"
         f"▫️ 🖼️ <b>Orqa Fon Olish</b> – Rasmning orqa fonini tozalab, shaffof PNG ga aylantiring.\n"
         f"▫️ 📱 <b>SIM karta kombinatsiyalar</b> – Barcha operatorlarning kerakli USSD va GSM kodlari.\n"
         f"▫️ 🔄 <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini bir-biriga o'giring.\n"
+        f"▫️ 📖 <b>Kod Tushuntirish</b> – Istalgan kodni tashlang, bot o'zbek tilida tushuntirib beradi.\n"
         f"▫️ ℹ️ <b>Bot Haqida</b> – Bot statistikasi va ma'lumotlar.\n\n"
         f"<i>Quyidagi tugmalardan birini tanlang:</i> 👇"
     )
@@ -161,11 +161,11 @@ def get_about_text(is_admin: bool = False) -> str:
         f"👥 <b>Jami foydalanuvchilar soni:</b> <code>{total_users}</code> ta\n"
         f"<i>(Har bir Telegram akkaunt bazaga 1, 2, 3... tartib raqami bilan saqlanadi va chiqib ketsa ham o'chmaydi)</i>\n\n"
         "Botdagi xizmatlar:\n"
-        "1. <b>DLS Karta Yasash</b> – DLS o'yinidagi 14 xil fon bilan futbolchi kartasi yaratish.\n"
-        "2. <b>Tabrik Video Yasash</b> – Musiqali va fotosuratli tabrik videoroliklar tayyorlash.\n"
-        "3. <b>Orqa Fon Olish</b> – Rasm orqa fonini qirqib olish va shaffof PNG qilish.\n"
-        "4. <b>SIM karta kombinatsiyalar</b> – Uzmobile, Beeline, Ucell, Mobiuz, Humans va GSM USSD kodlari.\n"
-        "5. <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.\n\n"
+        "1. <b>Tabrik Video Yasash</b> – Musiqali va fotosuratli tabrik videoroliklar tayyorlash.\n"
+        "2. <b>Orqa Fon Olish</b> – Rasm orqa fonini qirqib olish va shaffof PNG qilish.\n"
+        "3. <b>SIM karta kombinatsiyalar</b> – Uzmobile, Beeline, Ucell, Mobiuz, Humans va GSM USSD kodlari.\n"
+        "4. <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.\n"
+        "5. <b>Kod Tushuntirish</b> – JS, Python, C++, Java, PHP, C#, HTML, CSS, SQL va Bash kodlarini o'zbek tilida satrma-satr izohlash.\n\n"
         "⚡ <i>Tezkor va qulay foydali menyu bot.</i>"
         f"{admin_note}"
     )
