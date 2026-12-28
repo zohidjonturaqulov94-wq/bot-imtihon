@@ -14,7 +14,6 @@ from aiogram.types import (
 )
 from aiogram.fsm.context import FSMContext
 from config import is_admin_user
-from handlers.apk_menu import APK_CATALOG
 from services.db import get_storage_label, get_users_count, mark_user_left
 from services.user_tracker import format_admin_users_page, register_and_notify
 
@@ -32,19 +31,7 @@ def get_main_keyboard(is_admin: bool = False) -> ReplyKeyboardMarkup:
             KeyboardButton(text="📱 SIM karta kombinatsiyalar"),
         ],
         [
-            KeyboardButton(text=APK_CATALOG[0]["label"]),
-            KeyboardButton(text=APK_CATALOG[1]["label"]),
-        ],
-        [
-            KeyboardButton(text=APK_CATALOG[2]["label"]),
-            KeyboardButton(text=APK_CATALOG[3]["label"]),
-        ],
-        [
-            KeyboardButton(text=APK_CATALOG[4]["label"]),
-            KeyboardButton(text=APK_CATALOG[5]["label"]),
-        ],
-        [
-            KeyboardButton(text=APK_CATALOG[6]["label"]),
+            KeyboardButton(text="🔄 Kod Konverter"),
             KeyboardButton(text="ℹ️ Bot Haqida"),
         ],
     ]
@@ -62,19 +49,7 @@ def get_main_inline_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text="📱 SIM karta kombinatsiyalar", callback_data="sim_menu"),
         ],
         [
-            InlineKeyboardButton(text=APK_CATALOG[0]["label"], callback_data=f"apk_get:{APK_CATALOG[0]['key']}"),
-            InlineKeyboardButton(text=APK_CATALOG[1]["label"], callback_data=f"apk_get:{APK_CATALOG[1]['key']}"),
-        ],
-        [
-            InlineKeyboardButton(text=APK_CATALOG[2]["label"], callback_data=f"apk_get:{APK_CATALOG[2]['key']}"),
-            InlineKeyboardButton(text=APK_CATALOG[3]["label"], callback_data=f"apk_get:{APK_CATALOG[3]['key']}"),
-        ],
-        [
-            InlineKeyboardButton(text=APK_CATALOG[4]["label"], callback_data=f"apk_get:{APK_CATALOG[4]['key']}"),
-            InlineKeyboardButton(text=APK_CATALOG[5]["label"], callback_data=f"apk_get:{APK_CATALOG[5]['key']}"),
-        ],
-        [
-            InlineKeyboardButton(text=APK_CATALOG[6]["label"], callback_data=f"apk_get:{APK_CATALOG[6]['key']}"),
+            InlineKeyboardButton(text="🔄 Kod Konverter", callback_data="open_code_converter"),
             InlineKeyboardButton(text="ℹ️ Bot Haqida", callback_data="open_about"),
         ],
     ]
@@ -101,7 +76,7 @@ def get_welcome_text(full_name: str) -> str:
         f"▫️ 🎬 <b>Tabrik Video Yasash</b> – Musiqali va fotosuratli maxsus tabrik videolari yarating.\n"
         f"▫️ 🖼️ <b>Orqa Fon Olish</b> – Rasmning orqa fonini tozalab, shaffof PNG ga aylantiring.\n"
         f"▫️ 📱 <b>SIM karta kombinatsiyalar</b> – Barcha operatorlarning kerakli USSD va GSM kodlari.\n"
-        f"▫️ 🎮 <b>DLS o'yinlari (20 / 21 / 22 / 23 / 24 / 25 / 27 Mod)</b> – Tugmani bosing, bot darhol APK ni yuboradi.\n"
+        f"▫️ 🔄 <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini bir-biriga o'giring.\n"
         f"▫️ ℹ️ <b>Bot Haqida</b> – Bot statistikasi va ma'lumotlar.\n\n"
         f"<i>Quyidagi tugmalardan birini tanlang:</i> 👇"
     )
@@ -190,7 +165,7 @@ def get_about_text(is_admin: bool = False) -> str:
         "2. <b>Tabrik Video Yasash</b> – Musiqali va fotosuratli tabrik videoroliklar tayyorlash.\n"
         "3. <b>Orqa Fon Olish</b> – Rasm orqa fonini qirqib olish va shaffof PNG qilish.\n"
         "4. <b>SIM karta kombinatsiyalar</b> – Uzmobile, Beeline, Ucell, Mobiuz, Humans va GSM USSD kodlari.\n"
-        "5. <b>DLS o'yinlari</b> – DLS 20, 21, 22, 23, 24, 25 Mod va 27 Mod APK fayllarini to'g'ridan-to'g'ri menyudan olish.\n\n"
+        "5. <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.\n\n"
         "⚡ <i>Tezkor va qulay foydali menyu bot.</i>"
         f"{admin_note}"
     )

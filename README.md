@@ -8,6 +8,7 @@ Ko'p funksiyali Telegram bot. Foydalanuvchilar hisobi (Supabase + lokal SQLite) 
 - **🎬 Tabrik Video Yasash (`/tabrik`)** – musiqali va fotosuratli tabrik videoroliklarini yasash.
 - **🖼️ Orqa Fon Olish (`/bg`)** – rasm orqa fonini tozalab shaffof PNG ko'rinishda qaytarish.
 - **📱 SIM karta kombinatsiyalar (`/sim`)** – Uzmobile, Beeline, Ucell, Mobiuz, Humans va umumiy GSM USSD kodlari
+- **🔄 Kod Konverter (`/convert`)** – JavaScript, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.
 - **ℹ️ Bot Haqida (`/about`)** – foydalanuvchilar statistikasi, `/users` va foydalanuvchilar ro'yxati (`users` jadvali saqlanib qolgan).
 
 ## Ishga tushirish
