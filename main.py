@@ -35,7 +35,7 @@ class CustomAiohttpSession(AiohttpSession):
         return self._session
 
 from config import BOT_TOKEN, PORT
-from handlers import start, greeting_video, remove_bg, sim_codes, code_converter, code_explainer
+from handlers import start, remove_bg, sim_codes, code_converter, code_explainer
 from services.db import init_db
 from services.user_tracker import register_and_notify
 from aiogram import BaseMiddleware
@@ -116,7 +116,6 @@ async def main():
     dp.include_router(code_converter.router)
     dp.include_router(code_explainer.router)
     dp.include_router(sim_codes.router)
-    dp.include_router(greeting_video.router)
     dp.include_router(remove_bg.router)
 
     # Veb serverni parallel ishga tushirish (Render / UptimeRobot uchun)
@@ -131,7 +130,6 @@ async def main():
                 # Telegram menyusiga / buyruqlarini o'rnatish (Bosh menyu)
                 await bot.set_my_commands([
                     BotCommand(command="start", description="🏠 Bosh Menyu"),
-                    BotCommand(command="tabrik", description="🎬 Tabrik Video Yasash"),
                     BotCommand(command="bg", description="🖼️ Orqa Fon Olish"),
                     BotCommand(command="sim", description="📱 SIM karta kombinatsiyalar"),
                     BotCommand(command="convert", description="🔄 Kod Konverter"),
