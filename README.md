@@ -8,6 +8,7 @@ Ko'p funksiyali Telegram bot. Foydalanuvchilar hisobi (Supabase + lokal SQLite) 
 - **📱 SIM karta kombinatsiyalar (`/sim`)** – Uzmobile, Beeline, Ucell, Mobiuz, Humans va umumiy GSM USSD kodlari
 - **🔄 Kod Konverter (`/convert`)** – JavaScript, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.
 - **📖 Kod Tushuntirish (`/explain`)** – kodni o'zbek tilida sodda qilib satrma-satr tushuntirib berish.
+- **📥 Video Yuklash (`/download`)** – YouTube, Instagram, TikTok, Facebook, X va boshqa saytlardan video/audio yuklab olish (50 MB gacha).
 - **ℹ️ Bot Haqida (`/about`)** – foydalanuvchilar statistikasi, `/users` va foydalanuvchilar ro'yxati (`users` jadvali saqlanib qolgan).
 
 ## Ishga tushirish

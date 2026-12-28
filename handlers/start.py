@@ -31,6 +31,7 @@ def get_main_keyboard(is_admin: bool = False) -> ReplyKeyboardMarkup:
             KeyboardButton(text="📖 Kod Tushuntirish"),
         ],
         [
+            KeyboardButton(text="📥 Video Yuklash"),
             KeyboardButton(text="ℹ️ Bot Haqida"),
         ],
     ]
@@ -48,6 +49,7 @@ def get_main_inline_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text="📖 Kod Tushuntirish", callback_data="open_code_explainer"),
         ],
         [
+            InlineKeyboardButton(text="📥 Video Yuklash", callback_data="open_video_downloader"),
             InlineKeyboardButton(text="ℹ️ Bot Haqida", callback_data="open_about"),
         ],
     ]
@@ -74,6 +76,7 @@ def get_welcome_text(full_name: str) -> str:
         f"▫️ 📱 <b>SIM karta kombinatsiyalar</b> – Barcha operatorlarning kerakli USSD va GSM kodlari.\n"
         f"▫️ 🔄 <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini bir-biriga o'giring.\n"
         f"▫️ 📖 <b>Kod Tushuntirish</b> – Istalgan kodni tashlang, bot o'zbek tilida tushuntirib beradi.\n"
+        f"▫️ 📥 <b>Video Yuklash</b> – YouTube, Instagram, TikTok va boshqa saytlardan video/audio yuklang.\n"
         f"▫️ ℹ️ <b>Bot Haqida</b> – Bot statistikasi va ma'lumotlar.\n\n"
         f"<i>Quyidagi tugmalardan birini tanlang:</i> 👇"
     )
@@ -161,7 +164,8 @@ def get_about_text(is_admin: bool = False) -> str:
         "1. <b>Orqa Fon Olish</b> – Rasm orqa fonini qirqib olish va shaffof PNG qilish.\n"
         "2. <b>SIM karta kombinatsiyalar</b> – Uzmobile, Beeline, Ucell, Mobiuz, Humans va GSM USSD kodlari.\n"
         "3. <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.\n"
-        "4. <b>Kod Tushuntirish</b> – JS, Python, C++, Java, PHP, C#, HTML, CSS, SQL va Bash kodlarini o'zbek tilida satrma-satr izohlash.\n\n"
+        "4. <b>Kod Tushuntirish</b> – JS, Python, C++, Java, PHP, C#, HTML, CSS, SQL va Bash kodlarini o'zbek tilida satrma-satr izohlash.\n"
+        "5. <b>Video Yuklash</b> – YouTube, Instagram, TikTok, Facebook, X va boshqa platformalardan video/audio yuklash (50 MB gacha).\n\n"
         "⚡ <i>Tezkor va qulay foydali menyu bot.</i>"
         f"{admin_note}"
     )
