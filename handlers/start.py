@@ -32,6 +32,9 @@ def get_main_keyboard(is_admin: bool = False) -> ReplyKeyboardMarkup:
         ],
         [
             KeyboardButton(text="📥 Video Yuklash"),
+            KeyboardButton(text="🧠 Testlar"),
+        ],
+        [
             KeyboardButton(text="ℹ️ Bot Haqida"),
         ],
     ]
@@ -50,6 +53,9 @@ def get_main_inline_keyboard(is_admin: bool = False) -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton(text="📥 Video Yuklash", callback_data="open_video_downloader"),
+            InlineKeyboardButton(text="🧠 Testlar", callback_data="open_quiz"),
+        ],
+        [
             InlineKeyboardButton(text="ℹ️ Bot Haqida", callback_data="open_about"),
         ],
     ]
@@ -77,6 +83,7 @@ def get_welcome_text(full_name: str) -> str:
         f"▫️ 🔄 <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini bir-biriga o'giring.\n"
         f"▫️ 📖 <b>Kod Tushuntirish</b> – Istalgan kodni tashlang, bot o'zbek tilida tushuntirib beradi.\n"
         f"▫️ 📥 <b>Video Yuklash</b> – YouTube, Instagram, TikTok va boshqa saytlardan video/audio yuklang.\n"
+        f"▫️ 🧠 <b>Testlar</b> – Dasturlash tillari bo'yicha 10 talik random (takrorlanmaydigan) testlar.\n"
         f"▫️ ℹ️ <b>Bot Haqida</b> – Bot statistikasi va ma'lumotlar.\n\n"
         f"<i>Quyidagi tugmalardan birini tanlang:</i> 👇"
     )
@@ -165,7 +172,8 @@ def get_about_text(is_admin: bool = False) -> str:
         "2. <b>SIM karta kombinatsiyalar</b> – Uzmobile, Beeline, Ucell, Mobiuz, Humans va GSM USSD kodlari.\n"
         "3. <b>Kod Konverter</b> – JS, Python, C++, Java, PHP va C# kodlarini oflayn o'girish.\n"
         "4. <b>Kod Tushuntirish</b> – JS, Python, C++, Java, PHP, C#, HTML, CSS, SQL va Bash kodlarini o'zbek tilida satrma-satr izohlash.\n"
-        "5. <b>Video Yuklash</b> – YouTube, Instagram, TikTok, Facebook, X va boshqa platformalardan video/audio yuklash (50 MB gacha).\n\n"
+        "5. <b>Video Yuklash</b> – YouTube, Instagram, TikTok, Facebook, X va boshqa platformalardan video/audio yuklash (50 MB gacha).\n"
+        "6. <b>Testlar</b> – Python, JavaScript, HTML/CSS, C++, Java va SQL bo'yicha 10 talik random, takrorlanmaydigan testlar.\n\n"
         "⚡ <i>Tezkor va qulay foydali menyu bot.</i>"
         f"{admin_note}"
     )

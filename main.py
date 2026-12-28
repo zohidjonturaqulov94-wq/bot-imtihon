@@ -35,7 +35,7 @@ class CustomAiohttpSession(AiohttpSession):
         return self._session
 
 from config import BOT_TOKEN, PORT
-from handlers import start, remove_bg, sim_codes, code_converter, code_explainer, video_downloader
+from handlers import start, remove_bg, sim_codes, code_converter, code_explainer, video_downloader, quiz
 from services.db import init_db
 from services.user_tracker import register_and_notify
 from aiogram import BaseMiddleware
@@ -116,6 +116,7 @@ async def main():
     dp.include_router(code_converter.router)
     dp.include_router(code_explainer.router)
     dp.include_router(video_downloader.router)
+    dp.include_router(quiz.router)
     dp.include_router(sim_codes.router)
     dp.include_router(remove_bg.router)
 
@@ -136,6 +137,7 @@ async def main():
                     BotCommand(command="convert", description="🔄 Kod Konverter"),
                     BotCommand(command="explain", description="📖 Kod Tushuntirish"),
                     BotCommand(command="download", description="📥 Video Yuklash"),
+                    BotCommand(command="test", description="🧠 Dasturlash Testlari"),
                     BotCommand(command="about", description="ℹ️ Bot haqida"),
                 ])
 
