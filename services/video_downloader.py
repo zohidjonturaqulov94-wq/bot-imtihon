@@ -11,12 +11,13 @@ from dataclasses import dataclass
 import ipaddress
 import logging
 from pathlib import Path
+import os
 import re
 import shutil
 import socket
 import tempfile
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import yt_dlp
 
@@ -96,13 +97,80 @@ def find_ffmpeg_location() -> str | None:
     return None
 
 
+def is_youtube_url(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower().lstrip("www.")
+    return any(
+        host == d or host.endswith("." + d)
+        for d in ("youtube.com", "youtu.be", "m.youtube.com", "music.youtube.com")
+    )
+
+
+def normalize_youtube_url(url: str) -> str:
+    """YouTube shorts/youtu.be/m.youtube havolalarini toza watch?v=ID ko'rinishiga keltiradi."""
+    if not is_youtube_url(url):
+        return url.strip()
+
+    parsed = urlparse(url.strip())
+    host = (parsed.hostname or "").lower().lstrip("www.")
+    path = parsed.path or ""
+    video_id: str | None = None
+
+    if host == "youtu.be":
+        part = path.strip("/").split("/", 1)[0]
+        if part:
+            video_id = part
+    else:
+        qs = parse_qs(parsed.query)
+        if qs.get("v"):
+            video_id = qs["v"][0]
+        else:
+            m = re.match(r"^/(?:shorts|embed|live|v)/([A-Za-z0-9_-]{6,20})", path)
+            if m:
+                video_id = m.group(1)
+
+    if video_id and re.fullmatch(r"[A-Za-z0-9_-]{6,20}", video_id):
+        return f"https://www.youtube.com/watch?v={video_id}"
+    return url.strip()
+
+
+def _find_cookies_file() -> str | None:
+    env_path = (os.getenv("YTDLP_COOKIES_FILE") or "").strip()
+    if env_path and Path(env_path).is_file():
+        return env_path
+    default_path = Path(__file__).resolve().parent.parent / "cookies.txt"
+    if default_path.is_file():
+        return str(default_path)
+    return None
+
+
+def _build_js_runtimes() -> dict[str, dict[str, Any]]:
+    runtimes: dict[str, dict[str, Any]] = {}
+    for name in ("deno", "node", "bun"):
+        if shutil.which(name):
+            runtimes[name] = {}
+    return runtimes
+
+
+def _youtube_attempt_configs() -> list[dict[str, Any]]:
+    """YouTube uchun ketma-ket sinab ko'riladigan yt-dlp sozlamalari."""
+    return [
+        # 1) JS challenge talab qilmaydigan tez mobil/VR klientlar
+        {"extractor_args": {"youtube": {"player_client": ["android_vr", "android", "ios"]}}},
+        # 2) yt-dlp standart klienti (mavjud JS runtime bilan)
+        {},
+        # 3) Qo'shimcha zaxira klientlar
+        {"extractor_args": {"youtube": {"player_client": ["tv_simply", "tv", "web_safari", "mweb"]}}},
+    ]
+
+
 def extract_first_url(text: str | None) -> str | None:
     if not text:
         return None
     m = _URL_RE.search(text.strip())
     if not m:
         return None
-    return m.group(0).rstrip(").,;!?")
+    raw = m.group(0).rstrip(").,;!?]}>\"'")
+    return normalize_youtube_url(raw)
 
 
 def detect_platform(url: str) -> str:
@@ -158,23 +226,52 @@ def format_size(size_bytes: int) -> str:
 
 
 def _humanize_ytdlp_error(exc: Exception) -> str:
-    msg = str(exc).lower()
-    if "private" in msg:
+    raw = str(exc)
+    msg = raw.lower()
+
+    if "private video" in msg or ("private" in msg and "video" in msg):
         return "Bu video yopiq (private) — uni yuklab bo'lmaydi."
-    if "login" in msg or "sign in" in msg or "cookies" in msg or "authentication" in msg:
-        return "Bu sayt kirish (login/cookies) talab qilmoqda, shu sababli yuklab bo'lmadi."
+    if (
+        "sign in to confirm" in msg
+        or "not a bot" in msg
+        or "login required" in msg
+        or "cookies" in msg
+        or "authentication" in msg
+        or "this content isn't available" in msg
+    ):
+        return (
+            "YouTube / sayt bot tekshiruvi yoki login (cookies) so'ramoqda.\n"
+            "Birozdan so'ng qayta urining yoki loyiha papkasiga <code>cookies.txt</code> qo'ying."
+        )
     if "unsupported url" in msg:
         return "Bu havola qo'llab-quvvatlanmaydi. YouTube, Instagram, TikTok, Facebook, X yoki Pinterest linkini yuboring."
-    if "unavailable" in msg or "removed" in msg or "deleted" in msg or "404" in msg:
-        return "Video topilmadi yoki o'chirilgan."
-    if "geo" in msg or "country" in msg or "not available in your" in msg:
-        return "Bu video mintaqaviy cheklov tufayli yuklab bo'lmadi."
+    if "age-restricted" in msg or "confirm your age" in msg or "inappropriate for some users" in msg:
+        return "Bu video yosh chekloviga ega (18+)."
+    if "geo" in msg or "not available in your country" in msg or "not made this video available in your country" in msg:
+        return "Bu video mintaqaviy cheklov tufayli yuklab bo'lmaydi."
+    if "live event will begin" in msg or "is live" in msg or "premieres in" in msg:
+        return "Jonli efir (live stream) yoki hali boshlanmagan premyerani yuklab bo'lmaydi."
+    if "http error 403" in msg or "403: forbidden" in msg:
+        return "Server ruxsat bermadi (403 Forbidden). Birozdan so'ng qayta urinib ko'ring."
+    if "requested format is not available" in msg or "no video formats found" in msg:
+        return "Tanlangan format topilmadi. Pastroq sifatni (480p / 360p) yoki Audio ni tanlab ko'ring."
     if "timed out" in msg or "timeout" in msg:
         return "Tarmoq javob bermadi (timeout). Birozdan so'ng qayta urinib ko'ring."
-    if "live" in msg:
-        return "Jonli efir (live stream) videolarini yuklab bo'lmaydi."
-    if "age" in msg:
-        return "Bu video yosh chekloviga ega (18+)."
+    if (
+        "has been removed" in msg
+        or "has been deleted" in msg
+        or "does not exist" in msg
+        or "account associated with this video has been terminated" in msg
+        or re.search(r"\bhttp error 404\b|\b404 not found\b", msg)
+    ):
+        return "Video haqiqatan ham o'chirilgan yoki topilmadi."
+    if "video unavailable" in msg:
+        return (
+            "YouTube bu videoni hozirgi so'rov orqali bermadi (cheklov, bot himoyasi yoki format xatosi).\n"
+            "Boshqa link sinab ko'ring yoki <code>yt-dlp</code> ni yangilang: <code>pip install -U yt-dlp</code>."
+        )
+    if "unable to extract" in msg or "failed to extract" in msg or "signature" in msg or "js challenge" in msg:
+        return "Platforma sahifasi o'zgargan. <code>pip install -U yt-dlp</code> bilan kutubxonani yangilab ko'ring."
     return "Videoni yuklab bo'lmadi. Havolani tekshirib qayta urinib ko'ring."
 
 
@@ -188,29 +285,74 @@ def _base_ydl_opts() -> dict[str, Any]:
         "fragment_retries": 2,
         "geo_bypass": True,
         "concurrent_fragment_downloads": 3,
-        "http_headers": {
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            )
-        },
     }
     ffmpeg_loc = find_ffmpeg_location()
     if ffmpeg_loc:
         opts["ffmpeg_location"] = ffmpeg_loc
+    cookies_file = _find_cookies_file()
+    if cookies_file:
+        opts["cookiefile"] = cookies_file
+    js_runtimes = _build_js_runtimes()
+    if js_runtimes:
+        opts["js_runtimes"] = js_runtimes
     return opts
+
+
+def _extract_with_fallback(
+    url: str,
+    base_opts: dict[str, Any],
+    download: bool,
+) -> dict[str, Any]:
+    attempts = _youtube_attempt_configs() if is_youtube_url(url) else [{}]
+    last_exc: Exception | None = None
+
+    for idx, extra in enumerate(attempts, start=1):
+        opts = dict(base_opts)
+        if extra:
+            opts.update(extra)
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=download)
+            if info:
+                return info
+        except yt_dlp.utils.DownloadError as exc:
+            last_exc = exc
+            msg = str(exc).lower()
+            logger.warning(f"yt-dlp urinish {idx}/{len(attempts)} muvaffaqiyatsiz ({url}): {exc}")
+            # Haqiqatan o'chirilgan yoki yopiq video bo'lsa qayta urinish befoyda
+            if any(
+                k in msg
+                for k in (
+                    "has been removed",
+                    "has been deleted",
+                    "private video",
+                    "unsupported url",
+                    "live event will begin",
+                    "premieres in",
+                )
+            ):
+                break
+            continue
+        except Exception as exc:
+            last_exc = exc
+            logger.warning(f"yt-dlp kutilmagan xato {idx}/{len(attempts)} ({url}): {exc}")
+            continue
+
+    if last_exc is not None:
+        raise last_exc
+    raise DownloadError("Video ma'lumotlarini olib bo'lmadi.")
 
 
 def fetch_media_info(url: str) -> MediaInfo:
     """Video/audio haqida qisqa ma'lumot oladi (yuklab olmasdan)."""
-    safe_url = validate_public_url(url)
+    safe_url = validate_public_url(normalize_youtube_url(url))
     opts = _base_ydl_opts()
     opts["skip_download"] = True
 
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(safe_url, download=False)
+        info = _extract_with_fallback(safe_url, opts, download=False)
+    except DownloadError:
+        raise
     except yt_dlp.utils.DownloadError as exc:
         raise DownloadError(_humanize_ytdlp_error(exc)) from exc
     except Exception as exc:
@@ -276,7 +418,7 @@ def _select_format_string(mode: str, has_ffmpeg: bool) -> str:
 
 def download_media(url: str, mode: str = "best") -> DownloadedMedia:
     """Video yoki audioni vaqtinchalik papkaga yuklab qaytaradi."""
-    safe_url = validate_public_url(url)
+    safe_url = validate_public_url(normalize_youtube_url(url))
     has_ffmpeg = bool(find_ffmpeg_location())
     temp_dir = tempfile.TemporaryDirectory(prefix="bot_vd_")
 
@@ -299,8 +441,7 @@ def download_media(url: str, mode: str = "best") -> DownloadedMedia:
             if has_ffmpeg:
                 opts["merge_output_format"] = "mp4"
 
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(safe_url, download=True)
+        info = _extract_with_fallback(safe_url, opts, download=True)
 
         if not info:
             raise DownloadError("Faylni yuklab bo'lmadi.")
